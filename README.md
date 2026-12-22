@@ -104,11 +104,11 @@ better, and leaving out a failing test costs a penalty.
 Each run of that submission recorded a simulated total of 211.297 s and 4.33 to 4.35 s of CPU.
 It is commit `0c63de8` on the branch `diag-main-v7e`: `main` at `6ea5bc7` plus temporary
 diagnostic code that adds at most 4.095 s of listed tests. The board never scored the final code
-on `main`. As the best practice submission, `0c63de8` is the default entry for the final.
+on `main`. As the best practice submission, `0c63de8` was the default entry for the final.
 
-The practice board carries no prize; only the final counts. The final scores each entry on unseen
-commits, including kinds of change not in practice, and scores at least the top 5 entries again
-with 5 runs each. The final runs at the cutoff, 11:00 AM ET on Sunday, November 22, 2026.
+The practice board carried no prize; only the final counted. The final scored each entry on unseen
+commits, including kinds of change not in practice, and scored at least the top 5 entries again
+with 5 runs each. It ran at the cutoff, 11:00 AM ET on Sunday, November 22, 2026.
 
 ## Build and run
 
