@@ -9,35 +9,25 @@ BackwardsDeployeds in the Blast Radius track of the Builders Buildathon.
 What happens inside the container for one batch of commits. Names are the real files and functions.
 
 ```mermaid
-%%{init: {"sequence": {"noteMargin": 18, "boxMargin": 12, "actorMargin": 70, "messageMargin": 40, "width": 170}}}%%
+%%{init: {"sequence": {"actorFontSize": 18, "messageFontSize": 18, "noteFontSize": 17, "actorMargin": 60, "width": 170, "noteMargin": 16, "boxMargin": 12, "messageMargin": 34, "diagramMarginX": 90, "mirrorActors": false}}}%%
 sequenceDiagram
-    participant Sc as Scorer<br/>(container run)
+    participant A as analysis.py
     participant S as selector.py
-    participant M as data/map.json
-    participant A as blast/analysis.py
-    participant V as blast/verify.py<br/>(warm worker)
-    participant C as child process<br/>per commit
-    participant P as blast/packing.py
+    participant V as verify.py
 
-    Sc->>S: /data/tests.json and /data/commits/*.patch
-    S->>M: load the coverage map
-    Note over S,M: No map: every commit<br/>lists every test
-    loop each commit, until 40% of the run limit
-        S->>A: analyze(patch) under a per-commit time limit
-        A->>A: compile before and after, compare bytecode
-        A-->>S: changed functions, globals and fixtures to candidate tests
-        S->>S: plan_commit(): keep, run cheap<br/>ones locally, or list slow ones
-        Note over S: Bad or slow patch:<br/>list every test
-    end
-    S->>V: verify(jobs, deadline at 60%), most valuable first
-    V->>C: fork, two commits at a time
-    C->>C: swap in the changed functions,<br/>run the cheap candidates,<br/>stop at the first failure
-    C-->>V: passed, failed, complete
-    V-->>S: results
-    S->>S: a complete clean run drops its<br/>candidates, anything else keeps them
-    S->>P: pack(tests): try 1 to 8 workers, longest test first
-    P-->>S: worker count with the lowest cost
-    S-->>Sc: one JSON line per commit
+    Note over S: reads tests.json,<br/>the patches and the<br/>coverage map<br/>(no map: every test)
+    S->>A: each commit: analyze(patch)<br/>under a time limit
+    Note over A: codediff.py compiles<br/>old and new code,<br/>compares bytecode
+    A-->>S: changed code and<br/>the tests that ran it
+    Note over S: plan_commit(): kept,<br/>cheap to run, slow<br/>held back, a run only<br/>if it saves time
+    Note over S: past 40% of the run<br/>limit, unreadable or<br/>timed out: every test
+    S->>V: verify(), deadline<br/>at 60% of the limit
+    Note over V: warm worker forks one<br/>child per commit,<br/>two at a time
+    Note over V: child: import check,<br/>swap in changed code,<br/>run cheap tests, stop<br/>at the first failure
+    V-->>S: one result file<br/>per commit
+    Note over S: clean full run: kept only<br/>failure or no answer:<br/>candidates stay<br/>failed import: every test
+    Note over S: packing.py tries<br/>1 to 8 workers, keeps<br/>the lowest-cost split
+    Note over S: one JSON line<br/>per commit
 ```
 
 ## The event
