@@ -134,7 +134,7 @@ diagnostic code that adds at most 4.095 s of listed tests. The board never score
 on `main`. As the best practice submission, `0c63de8` was the default entry for the final.
 
 The practice board carried no prize; only the final counted. The final scored each entry on unseen
-commits, including kinds of change not in practice, and scored the top 5 entries again
+commits, including kinds of change not in practice, and scored the top entries again
 with 5 runs each. It ran at the cutoff, 11:00 AM ET on Sunday, November 22, 2026.
 
 ## Sample benchmark
