@@ -4,6 +4,42 @@ For each patch in a batch of changes to sqlglot, a Python SQL parser and transpi
 picks the tests that can fail and splits them across up to 8 workers. It is the entry of team
 BackwardsDeployeds in the Blast Radius track of the Builders Buildathon.
 
+## One run, step by step
+
+What happens inside the container for one batch of commits. Names are the real files and functions.
+
+```mermaid
+%%{init: {"sequence": {"noteMargin": 18, "boxMargin": 12, "actorMargin": 70, "messageMargin": 40, "width": 170}}}%%
+sequenceDiagram
+    participant Sc as Scorer<br/>(container run)
+    participant S as selector.py
+    participant M as data/map.json
+    participant A as blast/analysis.py
+    participant V as blast/verify.py<br/>(warm worker)
+    participant C as child process<br/>per commit
+    participant P as blast/packing.py
+
+    Sc->>S: /data/tests.json and /data/commits/*.patch
+    S->>M: load the coverage map
+    Note over S,M: No map: every commit<br/>lists every test
+    loop each commit, until 40% of the run limit
+        S->>A: analyze(patch) under a per-commit time limit
+        A->>A: compile before and after, compare bytecode
+        A-->>S: changed functions, globals and fixtures to candidate tests
+        S->>S: plan_commit(): keep, run cheap<br/>ones locally, or list slow ones
+        Note over S: Bad or slow patch:<br/>list every test
+    end
+    S->>V: verify(jobs, deadline at 60%), most valuable first
+    V->>C: fork, two commits at a time
+    C->>C: swap in the changed functions,<br/>run the cheap candidates,<br/>stop at the first failure
+    C-->>V: passed, failed, complete
+    V-->>S: results
+    S->>S: a complete clean run drops its<br/>candidates, anything else keeps them
+    S->>P: pack(tests): try 1 to 8 workers, longest test first
+    P-->>S: worker count with the lowest cost
+    S-->>Sc: one JSON line per commit
+```
+
 ## The event
 
 | Item | Detail |
@@ -75,41 +111,6 @@ better, and leaving out a failing test costs a penalty.
    its time budget.
 6. **Packing.** `blast/packing.py` tries every worker count from 1 to 8, places tests longest
    first on the least-loaded worker, and keeps the count with the lowest cost.
-
-## One run, step by step
-
-What happens inside the container for one batch of commits. Names are the real files and functions.
-
-```mermaid
-sequenceDiagram
-    participant Sc as Scorer (container run)
-    participant S as selector.py
-    participant M as data/map.json
-    participant A as blast/analysis.py
-    participant V as blast/verify.py (warm worker)
-    participant C as child process per commit
-    participant P as blast/packing.py
-
-    Sc->>S: /data/tests.json and /data/commits/*.patch
-    S->>M: load the coverage map
-    Note over S,M: No map: every commit lists every test
-    loop each commit, until 40% of the run limit
-        S->>A: analyze(patch) under a per-commit time limit
-        A->>A: compile before and after, compare bytecode
-        A-->>S: changed functions, globals and fixtures to candidate tests
-        S->>S: plan_commit(): keep, run cheap ones locally, or list slow ones
-        Note over S: Bad or slow patch: list every test
-    end
-    S->>V: verify(jobs, deadline at 60%), most valuable first
-    V->>C: fork, two commits at a time
-    C->>C: swap in the changed functions, run the cheap candidates, stop at the first failure
-    C-->>V: passed, failed, complete
-    V-->>S: results
-    S->>S: a complete clean run drops its candidates, anything else keeps them
-    S->>P: pack(tests): try 1 to 8 workers, longest test first
-    P-->>S: worker count with the lowest cost
-    S-->>Sc: one JSON line per commit
-```
 
 ## How correctness was guarded
 
