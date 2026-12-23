@@ -19,13 +19,13 @@ sequenceDiagram
     S->>A: each commit: analyze(patch)<br/>under a time limit
     Note over A: codediff.py compiles<br/>old and new code,<br/>compares bytecode
     A-->>S: changed code and<br/>the tests that ran it
-    Note over S: plan_commit(): kept,<br/>cheap to run, slow<br/>held back, a run only<br/>if it saves time
+    Note over S: plan_commit(): kept,<br/>cheap to run, slow<br/>held back, a run only<br/>if half the saving<br/>covers its CPU cost
     Note over S: past 40% of the run<br/>limit, unreadable or<br/>timed out: every test
     S->>V: verify(), deadline<br/>at 60% of the limit
     Note over V: warm worker forks one<br/>child per commit,<br/>two at a time
-    Note over V: child: import check,<br/>swap in changed code,<br/>run cheap tests, stop<br/>at the first failure
+    Note over V: child: swap in changed<br/>functions, or a fresh<br/>interpreter for module-<br/>level changes, then run<br/>cheap tests, stop at<br/>the first failure
     V-->>S: one result file<br/>per commit
-    Note over S: clean full run: kept only<br/>failure or no answer:<br/>candidates stay<br/>failed import: every test
+    Note over S: clean full run: kept only<br/>failure or no answer:<br/>candidates stay<br/>failed import, or a fresh<br/>run with no answer:<br/>every test
     Note over S: packing.py tries<br/>1 to 8 workers, keeps<br/>the lowest-cost split
     Note over S: one JSON line<br/>per commit
 ```
