@@ -9,19 +9,19 @@ BackwardsDeployeds in the Blast Radius track of the Builders Buildathon.
 What happens inside the container for one batch of commits. Names are the real files and functions.
 
 ```mermaid
-%%{init: {"themeVariables": {"noteBkgColor": "#fff8c5", "noteBorderColor": "#9a6700", "noteTextColor": "#000000"}, "sequence": {"actorFontSize": 18, "messageFontSize": 18, "noteFontSize": 18, "actorMargin": 50, "width": 150, "height": 50, "noteMargin": 14, "boxMargin": 8, "messageMargin": 30, "diagramMarginX": 20, "diagramMarginY": 10, "mirrorActors": false}}}%%
+%%{init: {"themeVariables": {"noteBkgColor": "#fff8c5", "noteBorderColor": "#9a6700", "noteTextColor": "#000000"}, "sequence": {"actorFontSize": 18, "messageFontSize": 18, "noteFontSize": 18, "actorMargin": 40, "width": 140, "height": 50, "noteMargin": 10, "boxMargin": 6, "messageMargin": 22, "diagramMarginX": 20, "diagramMarginY": 10, "mirrorActors": false}}}%%
 sequenceDiagram
     participant A as analysis.py
     participant S as selector.py
     participant V as verify.py
-    Note over A,V: reads tests.json, patches, coverage map<br/>(no map: every test)
+    Note over A,S: reads tests.json, patches<br/>and the coverage map
     S->>A: analyze(patch) for each<br/>commit, under a time limit
-    A-->>S: changed code (codediff.py<br/>bytecode) and tests that ran it
-    Note over A,V: plan_commit(): run the cheap tests only if half the saving covers<br/>their CPU cost. Unreadable, timed out or past 40% of the limit: every test
+    A-->>S: changed code (codediff.py<br/>bytecode), tests that ran it
+    Note over A,S: plan_commit(): run cheap tests only<br/>if half the saving covers their CPU.<br/>Unreadable, timed out or past 40%<br/>of the limit: every test
     S->>V: verify(), deadline at<br/>60% of the run limit
-    Note over V: one child per commit,<br/>two at a time, stops<br/>at the first failure
+    Note over S,V: one child per commit, two at<br/>a time, stops at first failure
     V-->>S: one result file per commit
-    Note over A,V: clean run: kept tests only. Failure: candidates. Failed import<br/>or fresh run with no answer: every test. packing.py splits across<br/>1 to 8 workers, one JSON line per commit
+    Note over A,S: clean run: kept tests only. Failure:<br/>candidates. Failed import or fresh<br/>run with no answer: every test.<br/>packing.py splits across 1 to 8 workers
 ```
 
 ## The event
