@@ -9,11 +9,12 @@ BackwardsDeployeds in the Blast Radius track of the Builders Buildathon.
 What happens inside the container for one batch of commits. Names are the real files and functions.
 
 ```mermaid
-%%{init: {"themeCSS": "* { filter: none !important; box-shadow: none !important; }", "themeVariables": {"noteBkgColor": "#fff8c5", "noteBorderColor": "#9a6700", "noteTextColor": "#000000"}, "sequence": {"actorFontSize": 18, "messageFontSize": 18, "noteFontSize": 18, "actorMargin": 40, "width": 140, "height": 50, "noteMargin": 10, "boxMargin": 6, "messageMargin": 22, "diagramMarginX": 20, "diagramMarginY": 10, "mirrorActors": true}}}%%
+%%{init: {"themeCSS": "* { filter: none !important; box-shadow: none !important; } [name='Z'], [name='Z'] + text { display: none; }", "themeVariables": {"noteBkgColor": "#fff8c5", "noteBorderColor": "#9a6700", "noteTextColor": "#000000"}, "sequence": {"actorFontSize": 18, "messageFontSize": 18, "noteFontSize": 18, "actorMargin": 40, "width": 140, "height": 50, "noteMargin": 10, "boxMargin": 6, "messageMargin": 22, "diagramMarginX": 20, "diagramMarginY": 10, "mirrorActors": true}}}%%
 sequenceDiagram
     participant A as analysis.py
     participant S as selector.py
     participant V as verify.py
+    participant Z as x
     Note over A,S: reads tests.json, patches<br/>and the coverage map
     S->>A: analyze(patch) for each<br/>commit, under a time limit
     A-->>S: changed code (codediff.py<br/>bytecode), tests that ran it
