@@ -11,7 +11,7 @@ RUN_FLAGS := --rm --platform linux/amd64 --network none --cpus 2 \
 	--volume $(SAMPLE)/commits:/data/commits:ro \
 	--volume $(SAMPLE)/tests.json:/data/tests.json:ro
 
-.PHONY: build sample check
+.PHONY: build sample check test benchmark
 
 build:
 	docker build --platform linux/amd64 --tag $(IMAGE) .
@@ -27,3 +27,15 @@ sample: build
 check: build
 	docker run $(RUN_FLAGS) $(IMAGE) > $(OUTPUT)
 	python3 score.py $(SAMPLE) $(SAMPLE)/answers.json $(OUTPUT) > /dev/null && echo "format ok"
+
+# The kill tests in tests/. They read sqlglot at the pinned commit from
+# $(SQLGLOT), downloaded on first use.
+SQLGLOT ?= /tmp/sqlglot
+test:
+	test -f $(SQLGLOT)/sqlglot/__init__.py || python3 tools/fetch_sqlglot.py $(SQLGLOT)
+	BLAST_SOURCE=$(SQLGLOT) python3 -m pytest -q tests
+
+# The 30-patch benchmark: builds the image, scores it 3 times under the
+# scorer's flags and writes the runs and the median to benchmark.json.
+benchmark:
+	python3 tools/evaluate.py --runs 3 --out benchmark.json

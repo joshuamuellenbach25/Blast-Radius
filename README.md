@@ -106,8 +106,13 @@ better, and leaving out a failing test costs a penalty.
   data file gets no local run, and an edited test that starts another interpreter or reads files
   itself is listed instead of run.
 - **Kill tests.** Most fixes for cases where a failing test could be left out came with a kill
-  test: a check that fails on the code before the fix and passes after it. The final suite had 66 checks,
-  all passing on the last code on `main`. The suite lives outside this repository.
+  test: a check that fails on the code before the fix and passes after it. The event suite had 66 checks,
+  all passing on the last code on `main`, and stayed outside this repository. `tests/` now holds 50
+  representative kill tests: the 30 sample commits with no miss, comment-only changes that run
+  nothing, a changed function that lists only its callers, and eight cases that must list every
+  test (an unreadable, empty, binary or non-UTF-8 patch, a path outside the checkout, a pytest
+  configuration change, a file that no longer compiles and a patch that does not apply).
+  GitHub Actions runs them on every push.
 - **Sample regression check.** `tools/eval_analysis.py` checks the static analysis's candidate tests and
   `tools/evaluate.py` scores the built image against the 30 sample commits and their published
   answers. No measured version missed a failing test on them.
@@ -130,6 +135,21 @@ The practice board carried no prize; only the final counted. The final scored ea
 commits, including kinds of change not in practice, and scored at least the top 5 entries again
 with 5 runs each. It ran at the cutoff, 11:00 AM ET on Sunday, November 22, 2026.
 
+## Sample benchmark
+
+`make benchmark` builds the image and scores it 3 times on the 30 sample commits with the scorer's
+flags, through `tools/evaluate.py`. GitHub Actions runs the same benchmark on every push to `main`
+and writes the result to the job summary.
+
+| Measured December 23, 2026, selector code of `dec587e` | Value |
+|---|---|
+| Machine | 4-core Intel Xeon at 2.10 GHz, 15 GB RAM, Docker on cgroup v1 |
+| Command | `python3 tools/evaluate.py --runs 3 --out benchmark.json` |
+| Simulated seconds, each of the 3 runs | 120.53 |
+| Container CPU seconds | 8.13 to 8.18 |
+| Median total (simulated plus CPU) | 128.674 s, 4.289 s a commit |
+| Misses | 0 in each run |
+
 ## Build and run
 
 The scorer builds the top-level `Dockerfile` for linux/amd64 and runs the image with no network,
@@ -149,6 +169,8 @@ output (needs Docker, make and Python 3):
 
     make sample
 
+`make test` runs the kill tests in `tests/` (it downloads sqlglot at the pinned commit to
+`/tmp/sqlglot` on first use).
 `make check` checks only the output format. `python tools/evaluate.py` builds the image, runs it 3 times with
 the scorer's flags, adds each run's container CPU time from its cgroup and prints the middle total,
 as the board computes it. To rebuild the maps, run `tools/collect_map.py`, `tools/build_map.py`
@@ -170,9 +192,11 @@ labels patches by running the whole suite on each. Each script's docstring gives
     data/map.json          per-test coverage map of the pinned commit
     data/imports.json      import graph of the pinned commit
     tools/                 sqlglot download, map building, labeling, local scoring, standings reader
+    tests/                 kill tests for the analysis, the selector, packing and the scorer
+    .github/workflows/     CI: the kill tests and the 30-patch benchmark
     docs/STATUS.md         status log kept during the event
     Makefile, score.py, SCORING.md, requirements.lock, sample/
-                           the organizer's starter kit files, unchanged
+                           the organizer's starter kit files; the Makefile adds test and benchmark
 
 ## Sources
 

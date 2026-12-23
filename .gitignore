@@ -1,3 +1,5 @@
 output.jsonl
 .env
 __pycache__/
+benchmark.json
+benchmark.txt

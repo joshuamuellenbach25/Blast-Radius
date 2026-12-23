@@ -1,0 +1,46 @@
+# Runs on every push to main and on demand (Actions tab, "Run workflow").
+#   tests      the kill tests in tests/ against sqlglot at the pinned commit
+#   benchmark  builds the scoring image and scores it on the 30 sample commits,
+#              3 runs under the scorer's docker flags; the median goes in the job summary
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"  # same interpreter as the image: the analysis compares bytecode
+      - run: pip install pytest==9.2.0
+      - name: Fetch sqlglot at the pinned commit
+        run: python tools/fetch_sqlglot.py /tmp/sqlglot
+      - run: python -m pytest -q tests
+        env:
+          BLAST_SOURCE: /tmp/sqlglot
+
+  benchmark:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image and score it on the 30 sample commits
+        run: python3 tools/evaluate.py --runs 3 --out benchmark.json | tee benchmark.txt
+      - name: Write the result to the job summary
+        run: |
+          {
+            echo "### 30-patch sample benchmark"
+            echo "Runner: $(nproc) cores, $(lscpu | sed -n 's/^Model name: *//p')"
+            echo '```'
+            cat benchmark.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: benchmark
+          path: benchmark.json

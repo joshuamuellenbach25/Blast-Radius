@@ -2,8 +2,8 @@
 process in the container added to the simulated seconds, middle of 3 runs.
 
 The container's CPU comes from its own cgroup (cpu.stat usage_usec, user and
-system together) read after the selector exits, so nothing outside the
-container is counted.
+system together; cpuacct.usage on a cgroup v1 host) read after the selector
+exits, so nothing outside the container is counted.
 
 Usage: python tools/evaluate.py [--data sample] [--answers sample/answers.json]
        [--runs 3] [--no-build] [--image blast-radius-entry] [--out result.json]
@@ -50,7 +50,11 @@ def image_command(image: str) -> list[str]:
 
 
 def run_once(image: str, data: Path, command: list[str]) -> tuple[bytes, int, float, str]:
-    script = f'"$@"; status=$?; printf "\\n{CPU_TRAILER}%s\\n" "$(grep usage_usec /sys/fs/cgroup/cpu.stat)" >&2; exit $status'
+    # cgroup v2 hosts (the scorer, GitHub's runners) report usage_usec in cpu.stat.
+    # cgroup v1 hosts report nanoseconds in cpuacct.usage: convert to the same line.
+    usage = ('$(if [ -r /sys/fs/cgroup/cpu.stat ]; then grep usage_usec /sys/fs/cgroup/cpu.stat; '
+             'else echo "usage_usec $(( $(cat /sys/fs/cgroup/cpuacct/cpuacct.usage) / 1000 ))"; fi)')
+    script = f'"$@"; status=$?; printf "\\n{CPU_TRAILER}%s\\n" "{usage}" >&2; exit $status'
     started = time.monotonic()
     completed = subprocess.run(
         ["docker", "run", *run_flags(data), "--entrypoint", "/bin/sh", image, "-c", script, "sh", *command],
