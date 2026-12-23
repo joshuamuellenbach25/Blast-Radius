@@ -9,7 +9,7 @@ BackwardsDeployeds in the Blast Radius track of the Builders Buildathon.
 What happens inside the container for one batch of commits. Names are the real files and functions.
 
 ```mermaid
-%%{init: {"themeVariables": {"noteBkgColor": "#fff8c5", "noteBorderColor": "#9a6700", "noteTextColor": "#000000"}, "sequence": {"actorFontSize": 18, "messageFontSize": 18, "noteFontSize": 18, "actorMargin": 40, "width": 140, "height": 50, "noteMargin": 10, "boxMargin": 6, "messageMargin": 22, "diagramMarginX": 20, "diagramMarginY": 10, "mirrorActors": false}}}%%
+%%{init: {"themeCSS": "* { filter: none !important; box-shadow: none !important; }", "themeVariables": {"noteBkgColor": "#fff8c5", "noteBorderColor": "#9a6700", "noteTextColor": "#000000"}, "sequence": {"actorFontSize": 18, "messageFontSize": 18, "noteFontSize": 18, "actorMargin": 40, "width": 140, "height": 50, "noteMargin": 10, "boxMargin": 6, "messageMargin": 22, "diagramMarginX": 20, "diagramMarginY": 10, "mirrorActors": false}}}%%
 sequenceDiagram
     participant A as analysis.py
     participant S as selector.py
