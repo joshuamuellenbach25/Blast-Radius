@@ -17,11 +17,11 @@ sequenceDiagram
     Note over A,S: reads tests.json, patches<br/>and the coverage map
     S->>A: analyze(patch) for each<br/>commit, under a time limit
     A-->>S: changed code (codediff.py<br/>bytecode), tests that ran it
-    Note over A,S: plan_commit(): run cheap tests only<br/>if half the saving covers their CPU.<br/>Unreadable, timed out or past 40%<br/>of the limit: every test
+    Note over A,S: plan_commit(): run cheap tests<br/>when half the saving covers their CPU.<br/>Unreadable, timed out or past 40%<br/>of the limit: every test
     S->>V: verify(), deadline at<br/>60% of the run limit
     Note over S,V: one child per commit, two at<br/>a time, stops at first failure
     V-->>S: one result file per commit
-    Note over A,S: clean run: kept tests only. Failure:<br/>candidates. Failed import or fresh<br/>run with no answer: every test.<br/>packing.py splits across 1 to 8 workers
+    Note over A,S: clean run: the kept tests. Failure:<br/>candidates. Failed import or fresh<br/>run with no answer: every test.<br/>packing.py splits across 1 to 8 workers
 ```
 
 ## The event
