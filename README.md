@@ -9,25 +9,19 @@ BackwardsDeployeds in the Blast Radius track of the Builders Buildathon.
 What happens inside the container for one batch of commits. Names are the real files and functions.
 
 ```mermaid
-%%{init: {"sequence": {"actorFontSize": 18, "messageFontSize": 18, "noteFontSize": 17, "actorMargin": 60, "width": 170, "noteMargin": 16, "boxMargin": 12, "messageMargin": 34, "diagramMarginX": 90, "mirrorActors": false}}}%%
+%%{init: {"themeVariables": {"noteBkgColor": "#fff8c5", "noteBorderColor": "#9a6700", "noteTextColor": "#000000"}, "sequence": {"actorFontSize": 18, "messageFontSize": 18, "noteFontSize": 18, "actorMargin": 50, "width": 150, "height": 50, "noteMargin": 14, "boxMargin": 8, "messageMargin": 30, "diagramMarginX": 20, "diagramMarginY": 10, "mirrorActors": false}}}%%
 sequenceDiagram
     participant A as analysis.py
     participant S as selector.py
     participant V as verify.py
-
-    Note over S: reads tests.json,<br/>the patches and the<br/>coverage map<br/>(no map: every test)
-    S->>A: each commit: analyze(patch)<br/>under a time limit
-    Note over A: codediff.py compiles<br/>old and new code,<br/>compares bytecode
-    A-->>S: changed code and<br/>the tests that ran it
-    Note over S: plan_commit(): kept,<br/>cheap to run, slow<br/>held back, a run only<br/>if half the saving<br/>covers its CPU cost
-    Note over S: past 40% of the run<br/>limit, unreadable or<br/>timed out: every test
-    S->>V: verify(), deadline<br/>at 60% of the limit
-    Note over V: warm worker forks one<br/>child per commit,<br/>two at a time
-    Note over V: child: swap in changed<br/>functions, or a fresh<br/>interpreter for module-<br/>level changes, then run<br/>cheap tests, stop at<br/>the first failure
-    V-->>S: one result file<br/>per commit
-    Note over S: clean full run: kept only<br/>failure or no answer:<br/>candidates stay<br/>failed import, or a fresh<br/>run with no answer:<br/>every test
-    Note over S: packing.py tries<br/>1 to 8 workers, keeps<br/>the lowest-cost split
-    Note over S: one JSON line<br/>per commit
+    Note over A,V: reads tests.json, patches, coverage map<br/>(no map: every test)
+    S->>A: analyze(patch) for each<br/>commit, under a time limit
+    A-->>S: changed code (codediff.py<br/>bytecode) and tests that ran it
+    Note over A,V: plan_commit(): run the cheap tests only if half the saving covers<br/>their CPU cost. Unreadable, timed out or past 40% of the limit: every test
+    S->>V: verify(), deadline at<br/>60% of the run limit
+    Note over V: one child per commit,<br/>two at a time, stops<br/>at the first failure
+    V-->>S: one result file per commit
+    Note over A,V: clean run: kept tests only. Failure: candidates. Failed import<br/>or fresh run with no answer: every test. packing.py splits across<br/>1 to 8 workers, one JSON line per commit
 ```
 
 ## The event
