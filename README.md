@@ -106,13 +106,15 @@ better, and leaving out a failing test costs a penalty.
   data file gets no local run, and an edited test that starts another interpreter or reads files
   itself is listed instead of run.
 - **Kill tests.** Most fixes for cases where a failing test could be left out came with a kill
-  test: a check that fails on the code before the fix and passes after it. The event suite had 66 checks,
-  all passing on the last code on `main`, and stayed outside this repository. `tests/` now holds 50
-  representative kill tests: the 30 sample commits with no miss, comment-only changes that run
-  nothing, a changed function that lists only its callers, and eight cases that must list every
-  test (an unreadable, empty, binary or non-UTF-8 patch, a path outside the checkout, a pytest
+  test: a check that fails on the code before the fix and passes after it. The 66 checks written
+  during the event are in `tests/regressions/`, one or two scripts per fix, most named after the
+  commit whose review found the case. All 66 pass on `main`. `tests/regressions/make_tree.py SHA` rebuilds an older commit; run
+  a check against that tree to see it fail on the code before its fix. `tests/` also holds 50
+  newer kill tests: the 30 sample commits with no miss, comment-only changes that run nothing, a
+  changed function that lists only its callers, and eight cases that must list every test (an
+  unreadable, empty, binary or non-UTF-8 patch, a path outside the checkout, a pytest
   configuration change, a file that no longer compiles and a patch that does not apply).
-  GitHub Actions runs them on every push.
+  GitHub Actions runs all 116 on every push.
 - **Sample regression check.** `tools/eval_analysis.py` checks the static analysis's candidate tests and
   `tools/evaluate.py` scores the built image against the 30 sample commits and their published
   answers. No measured version missed a failing test on them.
@@ -169,8 +171,9 @@ output (needs Docker, make and Python 3):
 
     make sample
 
-`make test` runs the kill tests in `tests/` (it downloads sqlglot at the pinned commit to
-`/tmp/sqlglot` on first use).
+`make test` runs the kill tests in `tests/` and the 66 checks in `tests/regressions/` (it
+downloads sqlglot at the pinned commit to `/tmp/sqlglot` on first use). A few checks look for
+installed packages, so install `requirements.lock` first, as the image does.
 `make check` checks only the output format. `python tools/evaluate.py` builds the image, runs it 3 times with
 the scorer's flags, adds each run's container CPU time from its cgroup and prints the middle total,
 as the board computes it. To rebuild the maps, run `tools/collect_map.py`, `tools/build_map.py`
@@ -193,6 +196,7 @@ labels patches by running the whole suite on each. Each script's docstring gives
     data/imports.json      import graph of the pinned commit
     tools/                 sqlglot download, map building, labeling, local scoring, standings reader
     tests/                 kill tests for the analysis, the selector, packing and the scorer
+    tests/regressions/     the 66 checks written during the event, one per fix
     .github/workflows/     CI: the kill tests and the 30-patch benchmark
     docs/STATUS.md         status log kept during the event
     Makefile, score.py, SCORING.md, requirements.lock, sample/
