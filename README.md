@@ -30,7 +30,7 @@ sequenceDiagram
 |---|---|
 | Event | Builders Buildathon, November 20 to 22, 2026, at Ohio State |
 | Organizer | Builders, which describes itself as "a student-run nonprofit" |
-| Format | Kickoff and closing ceremony in person; teams may compete entirely online |
+| Format | Kickoff and closing ceremony in person; teams can compete entirely online |
 | Tracks | Four, each paying $5,000 to its winner only ($20,000 across the four) |
 | Team size | One or two people |
 | Judging | No judging panel: every submission is scored automatically |
@@ -52,8 +52,8 @@ better, and leaving out a failing test costs a penalty.
   worker; 300 s more for each commit whose selection leaves out a failing test; plus the CPU
   seconds the container uses. The image runs 3 times and the middle total counts.
 - **Limits.** The build gets network access, 4 cores, 8 GB and 10 minutes. A run gets no network,
-  2 cores, 4 GB and 3 minutes for the whole batch (4.5 minutes in the final, which has about 1.5
-  times as many commits). The repository may hold at most 20 MB.
+  2 cores, 4 GB and 3 minutes for the whole batch (4.5 minutes in the final, scaled to its larger set of
+  commits). The repository limit is 20 MB.
 - **Rules.** No table from a patch, or from a kind of edit, to the tests it breaks. Maps built
   from the pinned commit (coverage, imports, fixtures) are allowed.
 
@@ -87,10 +87,10 @@ better, and leaving out a failing test costs a penalty.
    (`blast/fresh.py`), and `blast/inline_pool.py` replaces the process pool that sqlglot's
    optimizer and executor tests use with an in-process stand-in that keeps the pickle round trip.
    A clean, complete run drops the candidates from the answer.
-5. **Cost gate and time budget.** `selector.py` plans a local run only when half of what a clean
-   run would save covers its estimated CPU cost. Tests recorded at 7 s or more never run
+5. **Cost gate and time budget.** `selector.py` plans a local run only when half of a clean run's
+   saving covers its predicted CPU cost. Tests recorded at 7 s or more never run
    locally; such a test is left out only when a complete local run of the commit's cheaper
-   candidates passes. The batch may use 60% of the run limit: analysis stops at 40% and lists
+   candidates passes. The batch gets 60% of the run limit: analysis stops at 40% and lists
    every test for the commits it did not reach, and the worker kills any child that runs past
    its time budget.
 6. **Packing.** `blast/packing.py` tries every worker count from 1 to 8, places tests longest
@@ -105,7 +105,7 @@ better, and leaving out a failing test costs a penalty.
 - **Limits of a local run.** A local run patches only its own process. A commit that changes a
   data file gets no local run, and an edited test that starts another interpreter or reads files
   itself is listed instead of run.
-- **Kill tests.** Most fixes for cases where a failing test could be left out came with a kill
+- **Kill tests.** Most fixes that stop a failing test from being left out came with a kill
   test: a check that fails on the code before the fix and passes after it. The 66 checks written
   during the event are in `tests/regressions/`, one or two scripts per fix, most named after the
   commit whose review found the case. All 66 pass on `main`. `tests/regressions/make_tree.py SHA` rebuilds an older commit; run
@@ -134,7 +134,7 @@ diagnostic code that adds at most 4.095 s of listed tests. The board never score
 on `main`. As the best practice submission, `0c63de8` was the default entry for the final.
 
 The practice board carried no prize; only the final counted. The final scored each entry on unseen
-commits, including kinds of change not in practice, and scored at least the top 5 entries again
+commits, including kinds of change not in practice, and scored the top 5 entries again
 with 5 runs each. It ran at the cutoff, 11:00 AM ET on Sunday, November 22, 2026.
 
 ## Sample benchmark

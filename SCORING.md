@@ -29,7 +29,7 @@ Each line is checked in this order, and the first rule a line breaks rejects the
 
 After the last line: every commit in `/data/commits` has a line (`missing_commit`, reported without a line number). Stdout that is not UTF-8 is `not_utf8`.
 
-Lines may come in any order. Tests may come in any order inside a worker. Empty workers are dropped before anything is counted, so `[[1, 2], []]` is one worker.
+Lines come in any order. Tests come in any order inside a worker. Empty workers are dropped before anything is counted, so `[[1, 2], []]` is one worker.
 
 ## Cost of one commit
 
