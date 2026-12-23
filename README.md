@@ -155,7 +155,7 @@ and writes the result to the job summary.
 ## Build and run
 
 The scorer builds the top-level `Dockerfile` for linux/amd64 and runs the image with no network,
-a read-only disk and user `nobody`. The build starts from `python:3.13-slim` pinned by digest,
+a write-protected disk and user `nobody`. The build starts from `python:3.13-slim` pinned by digest,
 installs `requirements.lock`, downloads sqlglot at the pinned commit with
 `tools/fetch_sqlglot.py`, compiles its bytecode, and copies in `selector.py`, `blast/` and both
 maps. The image reads the organizer's data layout:
